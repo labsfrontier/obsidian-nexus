@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="OBSIDIAN-NEXUS — Polyglot Rust + Go Red/Blue/Purple-Team Digital-Twin Cyber-Range & Autonomous War-Room Mission Control by LIMITLESS (Barbu Mario-Mihael).">
+  <title>OBSIDIAN-NEXUS // WAR-ROOM — LIMITLESS</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to mission control</a>
+
+  <header class="tactical-bar" aria-label="War-Room Command Header">
+    <div class="brand-cluster">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="32" height="32" focusable="false">
+          <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" class="emblem-hex"></polygon>
+          <polygon points="18,8 26,13 26,23 18,28 10,23 10,13" class="emblem-inner"></polygon>
+          <circle cx="18" cy="18" r="3.2" class="emblem-core"></circle>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">OBSIDIAN-NEXUS <span class="brand-slash">//</span> WAR-ROOM</h1>
+        <div class="brand-meta">
+          <span class="author-badge">LIMITLESS (BARBU MARIO-MIHAEL)</span>
+          <span class="mode-tag">AIR-GAPPED DIGITAL TWIN</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-cluster" aria-label="Engine and Cryptographic Vault Status">
+      <div id="health-pill" class="status-pill status-pending" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="health-text">LINKING CORE...</span>
+      </div>
+      <button id="vault-pill" type="button" class="status-pill status-vault" title="Verify BLAKE3 Merkle + Ed25519 Cryptographic Evidence Vault">
+        <span class="vault-icon" aria-hidden="true">&#9670;</span>
+        <span id="vault-text">VAULT • CHECKING</span>
+      </button>
+    </div>
+
+    <nav class="action-cluster" aria-label="Tactical Quick Commands">
+      <button id="btn-wargame" type="button" class="cmd-btn cmd-purple">
+        <span class="cmd-glyph" aria-hidden="true">&#9654;</span>
+        <span>RUN FULL WAR-GAME</span>
+      </button>
+      <button id="btn-harden" type="button" class="cmd-btn cmd-amber">
+        <span class="cmd-glyph" aria-hidden="true">&#9672;</span>
+        <span>APPLY CHOKE-POINT HARDENING</span>
+      </button>
+      <button id="btn-verify-vault" type="button" class="cmd-btn cmd-emerald">
+        <span class="cmd-glyph" aria-hidden="true">&#10003;</span>
+        <span>VERIFY CRYPTO VAULT</span>
+      </button>
+      <button id="btn-reset" type="button" class="cmd-btn cmd-crimson">
+        <span class="cmd-glyph" aria-hidden="true">&#8634;</span>
+        <span>RESET DIGITAL TWIN</span>
+      </button>
+      <a id="btn-export-report" class="cmd-btn cmd-cyan" href="/api/v1/control/report?format=html" target="_blank" rel="noopener noreferrer">
+        <span class="cmd-glyph" aria-hidden="true">&#8681;</span>
+        <span>EXPORT HTML REPORT</span>
+      </a>
+    </nav>
+  </header>
+
+  <div id="command-toast" class="command-toast" role="status" aria-live="polite" hidden></div>
+
+  <main id="main-content" class="warroom-main">
+    <section class="kpi-strip" aria-label="Mission Defense Telemetry KPIs">
+      <article class="kpi-card kpi-score">
+        <div class="kpi-label">DEFENSE SCORE</div>
+        <div class="kpi-value-row">
+          <span id="kpi-defense-score" class="kpi-value">--</span>
+          <span class="kpi-unit">/100</span>
+        </div>
+        <progress id="kpi-defense-bar" class="score-progress" value="0" max="100" aria-label="Defense score out of 100"></progress>
+        <div id="kpi-defense-sub" class="kpi-sub">Awaiting evaluation</div>
+      </article>
+
+      <article class="kpi-card kpi-blue">
+        <div class="kpi-label">DETECTION COVERAGE</div>
+        <div class="kpi-value-row">
+          <span id="kpi-detection-pct" class="kpi-value">--</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div id="kpi-detection-sub" class="kpi-sub">Blue-Team sensor matrix</div>
+      </article>
+
+      <article class="kpi-card kpi-emerald">
+        <div class="kpi-label">PREVENTION RATE</div>
+        <div class="kpi-value-row">
+          <span id="kpi-prevention-pct" class="kpi-value">--</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div id="kpi-prevention-sub" class="kpi-sub">Choke-point &amp; SOAR blocks</div>
+      </article>
+
+      <article class="kpi-card kpi-cyan">
+        <div class="kpi-label">MTTD</div>
+        <div class="kpi-value-row">
+          <span id="kpi-mttd" class="kpi-value">--</span>
+          <span class="kpi-unit">ms</span>
+        </div>
+        <div id="kpi-mttd-sub" class="kpi-sub">Mean time to detect</div>
+      </article>
+
+      <article class="kpi-card kpi-purple">
+        <div class="kpi-label">MTTR</div>
+        <div class="kpi-value-row">
+          <span id="kpi-mttr" class="kpi-value">--</span>
+          <span class="kpi-unit">ms</span>
+        </div>
+        <div id="kpi-mttr-sub" class="kpi-sub">Mean time to respond</div>
+      </article>
+
+      <article class="kpi-card kpi-amber">
+        <div class="kpi-label">BLAST RADIUS</div>
+        <div class="kpi-value-row">
+          <span id="kpi-blast-radius" class="kpi-value">--</span>
+          <span class="kpi-unit">nodes</span>
+        </div>
+        <div id="kpi-blast-sub" class="kpi-sub">Reachable compromise scope</div>
+      </article>
+
+      <article id="kpi-jewel-card" class="kpi-card kpi-jewel">
+        <div class="kpi-label">CROWN-JEWEL STATUS</div>
+        <div class="kpi-value-row">
+          <span id="kpi-crown-status" class="kpi-badge badge-neutral">SCANNING</span>
+        </div>
+        <div id="kpi-crown-sub" class="kpi-sub">vault-db &bull; pki-root</div>
+      </article>
+    </section>
+
+    <section id="wargame-banner" class="wargame-banner" aria-label="Purple-Team War-Game Comparison" hidden>
+      <div class="banner-header">
+        <div class="banner-title-group">
+          <span class="banner-kicker">CLOSED-LOOP PURPLE-TEAM VALIDATION</span>
+          <h2 id="wargame-banner-title" class="banner-title">BASELINE vs POST-HARDENING TELEMETRY DELTA</h2>
+        </div>
+        <div id="wargame-banner-badges" class="banner-badges"></div>
+      </div>
+      <div id="wargame-delta-grid" class="delta-grid"></div>
+    </section>
+
+    <div class="ops-grid">
+      <section class="panel topology-panel" aria-labelledby="topology-heading">
+        <header class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-kicker kicker-cyan">ATTACK-GRAPH ENGINE</span>
+            <h2 id="topology-heading" class="panel-title">DIGITAL-TWIN TOPOLOGY &amp; MIN-CUT CHOKE POINTS</h2>
+          </div>
+          <div id="topology-stats" class="panel-badges">
+            <span id="topo-nodes-badge" class="mini-badge">0 NODES</span>
+            <span id="topo-edges-badge" class="mini-badge">0 EDGES</span>
+            <span id="topo-cuts-badge" class="mini-badge badge-amber">0 CUTS</span>
+          </div>
+        </header>
+
+        <div class="topology-stage">
+          <div class="svg-viewport">
+            <svg id="topology-svg" class="topology-svg" viewBox="0 0 960 440" role="img" aria-label="Interactive Digital-Twin Attack Graph Topology">
+              <defs>
+                <pattern id="tactical-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.07)" stroke-width="1"></path>
+                </pattern>
+                <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>
+                  <feMerge>
+                    <feMergeNode in="blur"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+                <filter id="glow-crimson" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4.5" result="blur"></feGaussianBlur>
+                  <feMerge>
+                    <feMergeNode in="blur"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+                <filter id="glow-emerald" x="-35%" y="-35%" width="170%" height="170%">
+                  <feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
+                  <feMerge>
+                    <feMergeNode in="blur"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+                <filter id="glow-amber" x="-35%" y="-35%" width="170%" height="170%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>
+                  <feMerge>
+                    <feMergeNode in="blur"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+                <marker id="arrow-normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"></path>
+                </marker>
+                <marker id="arrow-attack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9.5 5 L 0 9 z" fill="#F43F5E"></path>
+                </marker>
+                <marker id="arrow-choke" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9.5 5 L 0 9 z" fill="#F59E0B"></path>
+                </marker>
+                <marker id="arrow-blocked" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#A855F7"></path>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="960" height="440" fill="url(#tactical-grid)"></rect>
+              <g id="svg-zone-layer"></g>
+              <g id="svg-edge-layer"></g>
+              <g id="svg-node-layer"></g>
+            </svg>
+          </div>
+
+          <div class="topology-legend" aria-label="Topology Legend">
+            <span class="legend-item"><span class="legend-swatch swatch-external"></span>External</span>
+            <span class="legend-item"><span class="legend-swatch swatch-dmz"></span>DMZ</span>
+            <span class="legend-item"><span class="legend-swatch swatch-corp"></span>Corp</span>
+            <span class="legend-item"><span class="legend-swatch swatch-identity"></span>Identity</span>
+            <span class="legend-item"><span class="legend-swatch swatch-ot"></span>OT/ICS</span>
+            <span class="legend-item"><span class="legend-swatch swatch-enclave"></span>Enclave / Crown Jewel</span>
+            <span class="legend-item"><span class="legend-line line-attack"></span>Active Attack Path</span>
+            <span class="legend-item"><span class="legend-line line-choke"></span>Choke Point</span>
+            <span class="legend-item"><span class="legend-line line-blocked"></span>Blocked Cut</span>
+          </div>
+        </div>
+
+        <section id="node-inspector" class="node-inspector" aria-label="Selected Node Details">
+          <div class="inspector-empty">Select any node in the digital-twin topology graph to inspect zone posture, criticality, and trust edges.</div>
+        </section>
+      </section>
+
+      <aside class="panel stream-panel" aria-labelledby="stream-heading">
+        <header class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-kicker kicker-emerald">LIVE IPC TELEMETRY</span>
+            <h2 id="stream-heading" class="panel-title">EVENT, ALERT &amp; SOAR STREAM</h2>
+          </div>
+          <div class="stream-status-wrap">
+            <span id="sse-indicator" class="mini-badge badge-amber">CONNECTING</span>
+          </div>
+        </header>
+
+        <div class="stream-toolbar" role="toolbar" aria-label="Stream Category Filters">
+          <div class="filter-group">
+            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+              ALL <span id="count-all" class="filter-count">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="alert" aria-pressed="false">
+              ALERTS <span id="count-alert" class="filter-count">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="soar" aria-pressed="false">
+              SOAR <span id="count-soar" class="filter-count">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="telemetry" aria-pressed="false">
+              TELEMETRY <span id="count-telemetry" class="filter-count">0</span>
+            </button>
+          </div>
+          <button id="btn-clear-stream" type="button" class="ghost-btn">CLEAR</button>
+        </div>
+
+        <ol id="stream-feed" class="stream-feed" aria-live="polite" aria-relevant="additions"></ol>
+      </aside>
+    </div>
+
+    <div class="control-grid">
+      <section class="panel red-panel" aria-labelledby="red-heading">
+        <header class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-kicker kicker-crimson">RED-TEAM EMULATION</span>
+            <h2 id="red-heading" class="panel-title">ADVERSARY CAMPAIGN LAUNCHER</h2>
+          </div>
+          <span class="mini-badge badge-crimson">DIGITAL-TWIN SAFE</span>
+        </header>
+
+        <form id="campaign-form" class="campaign-form">
+          <div class="form-row">
+            <label for="campaign-select" class="field-label">Adversary Campaign</label>
+            <select id="campaign-select" class="tactical-select" name="campaign_id"></select>
+          </div>
+
+          <div id="campaign-preview" class="campaign-preview">
+            <p class="preview-placeholder">Loading synthetic MITRE ATT&amp;CK campaigns...</p>
+          </div>
+
+          <div class="form-controls-row">
+            <div class="seed-field">
+              <label for="campaign-seed" class="field-label">PRNG Seed</label>
+              <input id="campaign-seed" class="tactical-input" type="number" name="seed" value="2026" min="0" step="1">
+            </div>
+
+            <div class="soar-toggle-field">
+              <span id="soar-switch-label" class="field-label">Autonomous SOAR</span>
+              <button id="soar-toggle" type="button" class="switch-btn is-on" role="switch" aria-checked="true" aria-labelledby="soar-switch-label">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span id="soar-toggle-text" class="switch-text">ENABLED</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-launch-campaign" type="submit" class="cmd-btn cmd-crimson cmd-full">
+            <span class="cmd-glyph" aria-hidden="true">&#9889;</span>
+            <span>LAUNCH EMULATION</span>
+          </button>
+        </form>
+
+        <div id="campaign-result-box" class="campaign-result-box" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="panel rules-panel" aria-labelledby="rules-heading">
+        <header class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-kicker kicker-cyan">BLUE-TEAM DETECTION ENGINE</span>
+            <h2 id="rules-heading" class="panel-title">SIGMA, ENTROPY, JA3 &amp; KILL-CHAIN RULES</h2>
+          </div>
+          <div class="panel-badges">
+            <span id="rules-active-badge" class="mini-badge badge-cyan">0/0 ACTIVE</span>
+            <span id="rules-synth-badge" class="mini-badge badge-purple">0 AUTO-SYNTH</span>
+          </div>
+        </header>
+
+        <div class="table-scroll">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">Tactic / MITRE</th>
+                <th scope="col">Severity</th>
+                <th scope="col" class="num-col">Hits</th>
+                <th scope="col" class="toggle-col">State</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody">
+              <tr>
+                <td colspan="5" class="empty-cell">Loading detection rule matrix...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel mitre-panel" aria-labelledby="mitre-heading">
+      <header class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-kicker kicker-purple">PURPLE-TEAM ASSURANCE MATRIX</span>
+          <h2 id="mitre-heading" class="panel-title">MITRE ATT&amp;CK COVERAGE HEATMAP</h2>
+        </div>
+        <div class="mitre-legend">
+          <span class="heat-pill heat-prevented">PREVENTED</span>
+          <span class="heat-pill heat-detected">DETECTED</span>
+          <span class="heat-pill heat-missed">MISSED</span>
+          <span class="heat-pill heat-armed">ARMED RULE</span>
+        </div>
+      </header>
+
+      <div id="mitre-matrix" class="mitre-matrix">
+        <div class="empty-cell">Run a Red-Team emulation or Full Purple-Team War-Game to populate live ATT&amp;CK technique coverage.</div>
+      </div>
+    </section>
+
+    <section id="vault-details-panel" class="panel vault-panel" aria-labelledby="vault-heading">
+      <header class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-kicker kicker-emerald">CRYPTOGRAPHIC FORENSIC INTEGRITY</span>
+          <h2 id="vault-heading" class="panel-title">BLAKE3 MERKLE TREE &amp; ED25519 SIGNED TREE HEAD</h2>
+        </div>
+        <span id="vault-panel-status" class="mini-badge badge-emerald">PENDING VERIFICATION</span>
+      </header>
+      <div id="vault-grid" class="vault-grid">
+        <div class="vault-kv">
+          <span class="vault-k">MERKLE ROOT (BLAKE3)</span>
+          <code id="vault-root" class="vault-v">--</code>
+        </div>
+        <div class="vault-kv">
+          <span class="vault-k">ED25519 STH SIGNATURE</span>
+          <code id="vault-sig" class="vault-v">--</code>
+        </div>
+        <div class="vault-kv">
+          <span class="vault-k">IMMUTABLE ENTRIES</span>
+          <code id="vault-entries" class="vault-v">0</code>
+        </div>
+        <div class="vault-kv">
+          <span class="vault-k">CONSISTENCY &amp; INCLUSION PROOFS</span>
+          <code id="vault-proofs" class="vault-v">--</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="warroom-footer">
+    <div class="footer-left">
+      <strong>OBSIDIAN-NEXUS</strong> &mdash; Rust <code>obsidian-core</code> + Pure-Go <code>obsidian-ctl</code> Autonomous Cyber-Defense Range
+    </div>
+    <div class="footer-right">
+      Copyright &copy; 2026 <strong>LIMITLESS (Barbu Mario-Mihael)</strong> &bull; Zero-CDN Offline War-Room
+    </div>
+  </footer>
+</body>
+</html>

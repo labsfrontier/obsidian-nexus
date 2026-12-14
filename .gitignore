@@ -1,0 +1,13 @@
+# Rust build artifacts
+rust/target/
+
+# Go binaries and test outputs
+go/bin/
+*.out
+*.test
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
